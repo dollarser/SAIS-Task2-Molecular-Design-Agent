@@ -5,12 +5,15 @@ max_context_chars: 30000
 recent_messages: 10
 
 objective: >-
-  Perform a minimal framework smoke test. Read README.md, report its project title as evidence, then call
-  finish with status success and README.md as the only artifact. Do not edit files or launch experiments.
+  Perform a minimal context-retrieval smoke test. Read docs/agent_context_task2.md and
+  docs/official_task2_requirements.md, identify the confirmed target, the highest official baseline score,
+  and the exact files inside the preliminary result ZIP, then call finish. Do not edit files or launch experiments.
 
 documents:
-  - README.md
+  - docs/agent_context_task2.md
+  - docs/official_task2_requirements.md
 
 completion_requirements:
-  - README.md was actually read through a tool.
-  - The finish evidence contains the observed project title.
+  - Both documents were actually read through tools.
+  - The finish evidence distinguishes the official score from the unscored current candidate.
+  - The finish evidence states the two required ZIP members.

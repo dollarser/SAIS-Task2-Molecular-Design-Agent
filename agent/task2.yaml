@@ -13,18 +13,18 @@ objective: >-
   task request explicitly asks for one.
 
 documents:
+  - docs/agent_context_task2.md
+  - docs/official_task2_requirements.md
   - ../competition/世界科学智能大赛 赛题2.pdf
   - docs/generation_pipeline_tutorial.md
-  - docs/recent_submission_schemes.md
-  - docs/preliminary_score_optimization.md
-  - docs/literature_and_experiment_design.md
 
 read_roots:
   - ../competition
   - ../datasets
 
 completion_requirements:
-  - Read the official preliminary-round statement and relevant project documents.
+  - Read docs/agent_context_task2.md and docs/official_task2_requirements.md before choosing an experiment.
+  - Consult the official preliminary-round PDF when a requirement remains ambiguous.
   - Distinguish measured experimental activity, local proxy scores, and official leaderboard scores.
   - Record the hypothesis, implementation or command, actual output, and decision.
   - Validate every reported artifact and include its repository-relative path.

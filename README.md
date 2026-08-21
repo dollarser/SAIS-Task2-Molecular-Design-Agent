@@ -26,8 +26,10 @@ task2_drug_agent/
 ├── docker/gnina/          # GNINA 1.3.3 CUDA 12.8 镜像定义
 ├── submission_assets/     # 旧完整提交执行入口，保留作格式参考
 └── docs/
+    ├── agent_context_task2.md
     ├── generation_pipeline_tutorial.md
     ├── literature_and_experiment_design.md
+    ├── official_task2_requirements.md
     ├── preliminary_score_optimization.md
     └── recent_submission_schemes.md
 ```
@@ -47,6 +49,9 @@ submissions/               # 历史及当前提交包
 
 ## 文档入口
 
+- [Agent 单一上下文入口](docs/agent_context_task2.md)：当前事实、最高分基线、最优执行路线、
+  禁止回退结论和完成判据。
+- [官方赛题与提交要求](docs/official_task2_requirements.md)：两份官方 PDF 的可检索整理和约束边界。
 - [完整生成教程](docs/generation_pipeline_tutorial.md)：从靶点识别、27 分子面板、Boltz/GNINA、
   合成路线、共识排序到最终 ZIP 的可执行流程。
 - [近期提交方案](docs/recent_submission_schemes.md)：最高分包、近期包、文件哈希与成绩对应关系。

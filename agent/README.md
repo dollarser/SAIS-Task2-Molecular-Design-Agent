@@ -20,6 +20,10 @@
 
 旧的 `run_preliminary_research_agent.py` 保留为历史最小审计原型，新任务使用本框架。
 
+赛题 2 的首要知识入口是 `docs/agent_context_task2.md`。它将官方要求、当前最高分基线、已经
+确认的 7K7O/JH2 事实、最新候选、可执行脚本顺序和完成条件放在一个文件中；
+`docs/official_task2_requirements.md` 单独保存官方约束，避免研究笔记中的推断被误当成规则。
+
 ## 启动代理日志服务
 
 按照比赛提供的代理启动日志服务，例如：

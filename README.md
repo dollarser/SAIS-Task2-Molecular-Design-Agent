@@ -21,7 +21,7 @@
 task2_drug_agent/
 ├── README.md
 ├── requirements.txt
-├── agent/                 # 通过比赛代理运行的科研 Agent
+├── agent/                 # 可恢复的轻量科研 Agent、工具层和任务 YAML
 ├── scripts/               # 候选生成、筛选、逆合成、排序和打包代码
 ├── docker/gnina/          # GNINA 1.3.3 CUDA 12.8 镜像定义
 ├── submission_assets/     # 旧完整提交执行入口，保留作格式参考
@@ -52,6 +52,26 @@ submissions/               # 历史及当前提交包
 - [近期提交方案](docs/recent_submission_schemes.md)：最高分包、近期包、文件哈希与成绩对应关系。
 - [初赛得分优化](docs/preliminary_score_optimization.md)：评分拆解、失败方向和后续研究策略。
 - [文献与实验设计](docs/literature_and_experiment_design.md)：模型、文献和实验假设背景。
+- [Agent 使用说明](agent/README.md)：代理启动、工具、状态恢复、后台作业和安全边界。
+
+## 轻量单 Agent
+
+新入口为 `agent/lightweight_agent.py`。它每轮向 DeepSeek 发送相同的完整工具 schema，并提供
+文件/PDF阅读、搜索、代码修改、Bash、后台实验、GPU 查询、网页/论文抓取、结果验证和显式
+完成协议。完整 API 与工具事件写入 `events.jsonl`，当前消息状态写入 `state.json`，中断后可用
+`--resume` 继续。
+
+无 API 配置检查：
+
+```bash
+.venv/bin/python agent/lightweight_agent.py \
+  --task agent/task2.yaml \
+  --repository . \
+  --workspace runs/agent_task2_v1 \
+  --check
+```
+
+旧 `agent/run_preliminary_research_agent.py` 仅保留为最小审计原型，不再作为完整 Agent 入口。
 
 ## 核心流水线
 

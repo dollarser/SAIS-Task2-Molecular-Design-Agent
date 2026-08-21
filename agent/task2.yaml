@@ -1,0 +1,36 @@
+name: sais-preliminary-task2
+model: deepseek-v4-flash
+max_turns: 50
+max_context_chars: 120000
+recent_messages: 20
+
+objective: >-
+  Improve the preliminary-round Task-2 TYK2-JH2 molecular-design result using the current repository.
+  First read the competition and project evidence, verify the exact target and current best artifacts,
+  then identify one evidence-supported bottleneck. Implement and run the smallest useful experiment,
+  analyze real outputs, repair failures when possible, and preserve a reproducible decision record.
+  Do not claim an official score without platform feedback and do not package a submission unless the
+  task request explicitly asks for one.
+
+documents:
+  - ../competition/世界科学智能大赛 赛题2.pdf
+  - docs/generation_pipeline_tutorial.md
+  - docs/recent_submission_schemes.md
+  - docs/preliminary_score_optimization.md
+  - docs/literature_and_experiment_design.md
+
+read_roots:
+  - ../competition
+  - ../datasets
+
+completion_requirements:
+  - Read the official preliminary-round statement and relevant project documents.
+  - Distinguish measured experimental activity, local proxy scores, and official leaderboard scores.
+  - Record the hypothesis, implementation or command, actual output, and decision.
+  - Validate every reported artifact and include its repository-relative path.
+  - If a long job is launched, record its job id and do not call success before inspecting terminal artifacts.
+
+system_guidance: >-
+  This is a small competition project, so prefer direct scripts and documented artifacts over elaborate
+  abstractions. Use GPUs 0-3 only after checking availability. The initial round has no official fixed
+  commercial inventory; ZINC coverage is evidence, not an extra hard rule.

@@ -1,0 +1,19 @@
+# Portable AiZynthFinder example. Download the policy, template, filter, and
+# stock files described by https://github.com/MolecularAI/aizynthfinder into
+# resources/aizynth/ before use, or replace these paths with your local cache.
+expansion:
+  uspto:
+    - resources/aizynth/uspto_model.onnx
+    - resources/aizynth/uspto_templates.csv.gz
+  ringbreaker:
+    - resources/aizynth/uspto_ringbreaker_model.onnx
+    - resources/aizynth/uspto_ringbreaker_templates.csv.gz
+filter:
+  uspto: resources/aizynth/uspto_filter_model.onnx
+stock:
+  zinc: resources/aizynth/zinc_stock.hdf5
+search:
+  max_transforms: 8
+  iteration_limit: 1000
+  time_limit: 600
+  return_first: true

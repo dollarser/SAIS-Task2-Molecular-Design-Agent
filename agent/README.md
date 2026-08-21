@@ -107,7 +107,8 @@ runs/agent_task2_v1/
 ## 安全边界
 
 - 写文件工具只能访问仓库或本轮 workspace；
-- 任务 YAML 可以声明额外的只读资料根目录；赛题 2 只开放 `../competition` 和 `../datasets`；
+- 任务 YAML 可以声明额外的只读资料根目录；赛题 2 所需输入和上下文均已纳入仓库，当前不开放
+  仓库外只读目录；
 - Bash 工作目录必须位于上述范围；
 - 明确拒绝 `rm -rf`、`git reset --hard`、`git clean -f`、`sudo`、`mkfs` 等破坏性命令；
 - 长实验应使用 `start_job`，避免一次 API 工具调用无限阻塞；

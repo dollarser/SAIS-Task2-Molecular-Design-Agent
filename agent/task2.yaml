@@ -15,16 +15,15 @@ objective: >-
 documents:
   - docs/agent_context_task2.md
   - docs/official_task2_requirements.md
-  - ../competition/世界科学智能大赛 赛题2.pdf
   - docs/generation_pipeline_tutorial.md
+  - inputs/target.pdb
+  - reference_research/tyk2_cross_scaffold/jm0c01698_si_001.csv
 
-read_roots:
-  - ../competition
-  - ../datasets
+read_roots: []
 
 completion_requirements:
   - Read docs/agent_context_task2.md and docs/official_task2_requirements.md before choosing an experiment.
-  - Consult the official preliminary-round PDF when a requirement remains ambiguous.
+  - Consult the official competition-page links recorded in docs/official_task2_requirements.md when a requirement remains ambiguous.
   - Distinguish measured experimental activity, local proxy scores, and official leaderboard scores.
   - Record the hypothesis, implementation or command, actual output, and decision.
   - Validate every reported artifact and include its repository-relative path.
@@ -33,4 +32,5 @@ completion_requirements:
 system_guidance: >-
   This is a small competition project, so prefer direct scripts and documented artifacts over elaborate
   abstractions. Use GPUs 0-3 only after checking availability. The initial round has no official fixed
-  commercial inventory; ZINC coverage is evidence, not an extra hard rule.
+  commercial inventory; ZINC coverage is evidence, not an extra hard rule. For preliminary leaderboard
+  scoring, the only upload payload is result.csv plus result.log; the full code-review bundle is post-qualification.

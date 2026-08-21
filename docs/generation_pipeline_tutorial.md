@@ -5,7 +5,7 @@
 
 ## 1. 教程目标
 
-本教程说明如何从比赛提供的单个 `target.pdb` 出发，生成可提交的：
+本教程说明如何从比赛提供的单个 `target.pdb` 出发，生成初赛排行榜可提交的：
 
 ```text
 5_result.zip
@@ -23,6 +23,9 @@ mol_smiles,route
 - `route`：正向合成路线，每一步写成 `reactants>>product`；
 - 多步反应用英文逗号连接；
 - 最后一步的产物必须与 `mol_smiles` 表示同一个分子。
+
+初赛评分只上传这个两文件 ZIP。完整代码、数据、模型和复现材料不是排行榜评分包内容，仅在
+通过初赛并进入官方代码评审后另行准备。
 
 本项目有两条可以复现的生成路线：
 
@@ -72,23 +75,28 @@ mol_smiles,route
 
 ### 3.1 工作目录
 
-后续命令默认从比赛项目根目录运行：
+后续命令默认从本 Git 仓库根目录运行：
 
 ```bash
-cd /mnt/nvme7/lingzhang/sais
-export TASK2_ROOT=/mnt/nvme7/lingzhang/sais/task2_drug_agent
+cd /mnt/nvme7/lingzhang/sais/task2_drug_agent
 ```
 
-关键输入：
+仓库内关键输入：
 
 ```text
-task2_drug_agent/inputs/target.pdb
-task2_drug_agent/reference_research/tyk2_cross_scaffold/7K7O.pdb
-task2_drug_agent/reference_research/tyk2_cross_scaffold/7K7Q.pdb
-task2_drug_agent/reference_research/tyk2_cross_scaffold/VZJ_ideal.sdf
-task2_drug_agent/reference_research/tyk2_cross_scaffold/VZG_ideal.sdf
-task2_drug_agent/reference_research/tyk2_cross_scaffold/jm0c01698_si_001.csv
+inputs/target.pdb
+reference_research/tyk2_cross_scaffold/jm0c01698_si_001.csv
 ```
+
+公开结构和配体不在 Git 中重复保存，按需从官方地址下载：
+
+- [7K7O PDB](https://files.rcsb.org/download/7K7O.pdb)
+- [7K7Q PDB](https://files.rcsb.org/download/7K7Q.pdb)
+- [VZJ ideal SDF](https://files.rcsb.org/ligands/download/VZJ_ideal.sdf)
+- [VZG ideal SDF](https://files.rcsb.org/ligands/download/VZG_ideal.sdf)
+
+下文所有 `runs/...`、`resources/...` 和新建的 `submissions/...` 路径都是命令运行后生成的本地
+产物，不是仓库预置依赖，默认由 `.gitignore` 排除。
 
 关键脚本：
 
@@ -106,23 +114,34 @@ scripts/rank_bms986202_all27.py            多证据共识排序
 scripts/build_ranked_bms986202_result.py  终产物检查、日志拼接和打包
 ```
 
-### 3.2 本机已经存在的环境
+### 3.2 环境约定
 
 ```text
-.venv                                      RDKit、PyYAML、Torch 等常规脚本环境
-task2_drug_agent/.venv_retro               AiZynthFinder 环境
-conda env: sais_boltz2                     Boltz-2 环境
-Docker image: sais-gnina:1.3.3             H100/CUDA 兼容 GNINA 1.3.3
+.venv                            RDKit、PyYAML、Torch 等常规脚本环境（本地生成）
+独立 AiZynthFinder 环境           按官方安装文档创建，路径不写死
+独立 Boltz-2 环境                 按官方安装文档创建，路径不写死
+Docker image: sais-gnina:1.3.3   由仓库 Dockerfile 构建
 ```
 
-快速检查：
+先创建常规环境：
 
 ```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
 .venv/bin/python -c "import rdkit, yaml, torch; print(rdkit.__version__, torch.__version__)"
-task2_drug_agent/.venv_retro/bin/python -c "import aizynthfinder; print('AiZynthFinder OK')"
-/home/lingzhang/workspace/miniconda3/bin/conda run -n sais_boltz2 boltz predict --help
+```
+
+Boltz-2 和 AiZynthFinder 按各自官方文档安装到隔离环境，并确保对应命令可用：
+
+```bash
+boltz predict --help
+python -c "import aizynthfinder; print('AiZynthFinder OK')"
 docker image inspect sais-gnina:1.3.3 >/dev/null
 ```
+
+AiZynthFinder 模型、模板与库存资源按其
+[官方仓库](https://github.com/MolecularAI/aizynthfinder)下载，并填入已跟踪的
+`config/aizynth_public.example.yml`；不要在文档中依赖某台机器的私有环境路径。
 
 GNINA 镜像来自 `docker/gnina/Dockerfile`。宿主机旧 GNINA 1.1 在 H100 上可能出现
 `invalid device function`，宿主 GNINA 1.3.3 又可能缺少 `GLIBC_2.35`，因此不要混用这些
@@ -170,7 +189,7 @@ SFHRVDQKEITQLSHLGQGTRTNVYEGRLRELRVVLKVLDPSHHDIALAFYETASLMSQVSHTHLAFVHGVCVRGPENIM
 `10.1021/acs.jmedchem.0c01698` 的 ACS 补充 CSV：
 
 ```text
-task2_drug_agent/reference_research/tyk2_cross_scaffold/jm0c01698_si_001.csv
+reference_research/tyk2_cross_scaffold/jm0c01698_si_001.csv
 ```
 
 CSV 包含 compounds 7～33，共 27 行，字段包括：
@@ -186,9 +205,9 @@ hWB IC50 (nM)
 生成完整面板：
 
 ```bash
-.venv/bin/python task2_drug_agent/scripts/build_bms986202_panel.py \
-  --input task2_drug_agent/reference_research/tyk2_cross_scaffold/jm0c01698_si_001.csv \
-  --output task2_drug_agent/runs/tutorial_bms986202_all27_panel \
+.venv/bin/python scripts/build_bms986202_panel.py \
+  --input reference_research/tyk2_cross_scaffold/jm0c01698_si_001.csv \
+  --output runs/tutorial_bms986202_all27_panel \
   --count 27
 ```
 
@@ -215,8 +234,8 @@ tutorial_bms986202_all27_panel/
 检查面板：
 
 ```bash
-wc -l task2_drug_agent/runs/tutorial_bms986202_all27_panel/manifest.csv
-wc -l task2_drug_agent/runs/tutorial_bms986202_all27_panel/candidates_h3.smi
+wc -l runs/tutorial_bms986202_all27_panel/manifest.csv
+wc -l runs/tutorial_bms986202_all27_panel/candidates_h3.smi
 ```
 
 预期分别为 55 行（表头 + 27×2 变体）和 27 行。
@@ -225,25 +244,19 @@ wc -l task2_drug_agent/runs/tutorial_bms986202_all27_panel/candidates_h3.smi
 
 ### 6.1 生成 Boltz 输入
 
-本项目已经有由正确 JH2 序列生成并保存的 MSA：
-
-```text
-task2_drug_agent/runs/boltz2_7k7o_panel_v1/predictions/
-  boltz_results_inputs/msa/query_000_0.csv
-```
-
-复用该 MSA 可以避免对 27 个相同蛋白重复访问 MSA server。设置序列并生成 YAML：
+全新检出不依赖未跟踪的历史 MSA。先使用 Boltz MSA server，成功后再复用本轮生成目录中的
+MSA，避免对 27 个相同蛋白重复查询。设置序列并生成 YAML：
 
 ```bash
 export TYK2_JH2_SEQUENCE=SFHRVDQKEITQLSHLGQGTRTNVYEGRLRELRVVLKVLDPSHHDIALAFYETASLMSQVSHTHLAFVHGVCVRGPENIMVTEYVEHGPLDVWLRRERGHVPMAWKMVVAQQLASALSYLENKNLVHGNVCGRNILLARLGLAEGTSPFIKLSDPGVGLGALSREERVERIPWLAPECLPLSTAMDKWGFGATLLEICFDGEAPLQSRSPSEKEHFYQRQHRLPEPSCPQLATLTSQCLTYEPTQRPSFRTILRDLT
 
-.venv/bin/python task2_drug_agent/scripts/prepare_boltz_panel.py \
-  --smi task2_drug_agent/runs/tutorial_bms986202_all27_panel/candidates_h3.smi \
+.venv/bin/python scripts/prepare_boltz_panel.py \
+  --smi runs/tutorial_bms986202_all27_panel/candidates_h3.smi \
   --sequence "$TYK2_JH2_SEQUENCE" \
-  --target-pdb task2_drug_agent/inputs/target.pdb \
+  --target-pdb inputs/target.pdb \
   --target-chain A \
-  --msa task2_drug_agent/runs/boltz2_7k7o_panel_v1/predictions/boltz_results_inputs/msa/query_000_0.csv \
-  --output task2_drug_agent/runs/tutorial_boltz2_all27
+  --msa server \
+  --output runs/tutorial_boltz2_all27
 ```
 
 每个 YAML 包含一个 protein A、一个 ligand B，以及：
@@ -263,13 +276,13 @@ properties:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 \
-/home/lingzhang/workspace/miniconda3/bin/conda run -n sais_boltz2 \
-  boltz predict task2_drug_agent/runs/tutorial_boltz2_all27/inputs \
-  --out_dir task2_drug_agent/runs/tutorial_boltz2_all27/predictions \
-  --cache task2_drug_agent/models/boltz2_cache \
+boltz predict runs/tutorial_boltz2_all27/inputs \
+  --out_dir runs/tutorial_boltz2_all27/predictions \
+  --cache resources/boltz2_cache \
   --model boltz2 \
   --devices 1 \
   --accelerator gpu \
+  --use_msa_server \
   --seed 20260821
 ```
 
@@ -283,10 +296,10 @@ confidence_query_xxx.json
 ### 6.3 汇总结果
 
 ```bash
-.venv/bin/python task2_drug_agent/scripts/collect_boltz_panel.py \
-  --manifest task2_drug_agent/runs/tutorial_boltz2_all27/manifest.csv \
-  --predictions task2_drug_agent/runs/tutorial_boltz2_all27/predictions/boltz_results_inputs/predictions \
-  --output task2_drug_agent/runs/tutorial_boltz2_all27/scores.csv
+.venv/bin/python scripts/collect_boltz_panel.py \
+  --manifest runs/tutorial_boltz2_all27/manifest.csv \
+  --predictions runs/tutorial_boltz2_all27/predictions/boltz_results_inputs/predictions \
+  --output runs/tutorial_boltz2_all27/scores.csv
 ```
 
 检查：
@@ -294,7 +307,7 @@ confidence_query_xxx.json
 ```bash
 python - <<'PY'
 import csv
-p = 'task2_drug_agent/runs/tutorial_boltz2_all27/scores.csv'
+p = 'runs/tutorial_boltz2_all27/scores.csv'
 rows = list(csv.DictReader(open(p, encoding='utf-8')))
 print('total=', len(rows), 'ok=', sum(r['status'] == 'ok' for r in rows))
 PY
@@ -312,10 +325,10 @@ PY
 对高价值短名单用另一个随机种子重复运行，然后比较共同分子：
 
 ```bash
-.venv/bin/python task2_drug_agent/scripts/analyze_boltz_seed_stability.py \
-  --scores task2_drug_agent/runs/tutorial_boltz2_all27/scores.csv \
-  --scores task2_drug_agent/runs/boltz2_7k7o_panel_v1/scores.csv \
-  --output task2_drug_agent/runs/tutorial_boltz2_all27/seed_stability.csv
+.venv/bin/python scripts/analyze_boltz_seed_stability.py \
+  --scores runs/tutorial_boltz2_all27/scores.csv \
+  --scores runs/tutorial_boltz2_all27_seed2/scores.csv \
+  --output runs/tutorial_boltz2_all27/seed_stability.csv
 ```
 
 当前历史结果中 11 个重复分子的 binder probability 标准差均值为 `0.0031`。稳定性用于发现
@@ -330,15 +343,15 @@ PY
 ```bash
 docker build \
   -t sais-gnina:1.3.3 \
-  task2_drug_agent/docker/gnina
+  docker/gnina
 ```
 
 ### 7.2 单 GPU 运行
 
 ```bash
-.venv/bin/python task2_drug_agent/scripts/run_gnina_rescore.py \
-  --smiles task2_drug_agent/runs/tutorial_bms986202_all27_panel/candidates_h3.smi \
-  --receptor task2_drug_agent/inputs/target.pdb \
+.venv/bin/python scripts/run_gnina_rescore.py \
+  --smiles runs/tutorial_bms986202_all27_panel/candidates_h3.smi \
+  --receptor inputs/target.pdb \
   --gnina /usr/local/bin/gnina \
   --center 14.3521 -3.3377 28.8696 \
   --box-size 22 \
@@ -346,7 +359,7 @@ docker build \
   --cpu 8 \
   --docker-image sais-gnina:1.3.3 \
   --docker-gpu 0 \
-  --output task2_drug_agent/runs/tutorial_gnina_all27
+  --output runs/tutorial_gnina_all27
 ```
 
 使用 Docker 时 `--gnina` 是参数接口要求，实际执行的是镜像入口 `/usr/local/bin/gnina`。
@@ -364,9 +377,9 @@ docker build \
 
 ```bash
 for SHARD_INDEX in 0 1 2 3; do
-  .venv/bin/python task2_drug_agent/scripts/run_gnina_rescore.py \
-    --smiles task2_drug_agent/runs/tutorial_bms986202_all27_panel/candidates_h3.smi \
-    --receptor task2_drug_agent/inputs/target.pdb \
+  .venv/bin/python scripts/run_gnina_rescore.py \
+    --smiles runs/tutorial_bms986202_all27_panel/candidates_h3.smi \
+    --receptor inputs/target.pdb \
     --gnina /usr/local/bin/gnina \
     --center 14.3521 -3.3377 28.8696 \
     --box-size 22 \
@@ -376,7 +389,7 @@ for SHARD_INDEX in 0 1 2 3; do
     --docker-gpu "$SHARD_INDEX" \
     --num-shards 4 \
     --shard-index "$SHARD_INDEX" \
-    --output "task2_drug_agent/runs/tutorial_gnina_all27/shard_${SHARD_INDEX}" &
+    --output "runs/tutorial_gnina_all27/shard_${SHARD_INDEX}" &
 done
 wait
 ```
@@ -384,12 +397,12 @@ wait
 合并时拒绝重复 index：
 
 ```bash
-.venv/bin/python task2_drug_agent/scripts/merge_gnina_shards.py \
-  --shard task2_drug_agent/runs/tutorial_gnina_all27/shard_0/gnina_scores.csv \
-  --shard task2_drug_agent/runs/tutorial_gnina_all27/shard_1/gnina_scores.csv \
-  --shard task2_drug_agent/runs/tutorial_gnina_all27/shard_2/gnina_scores.csv \
-  --shard task2_drug_agent/runs/tutorial_gnina_all27/shard_3/gnina_scores.csv \
-  --output task2_drug_agent/runs/tutorial_gnina_all27/gnina_scores.csv
+.venv/bin/python scripts/merge_gnina_shards.py \
+  --shard runs/tutorial_gnina_all27/shard_0/gnina_scores.csv \
+  --shard runs/tutorial_gnina_all27/shard_1/gnina_scores.csv \
+  --shard runs/tutorial_gnina_all27/shard_2/gnina_scores.csv \
+  --shard runs/tutorial_gnina_all27/shard_3/gnina_scores.csv \
+  --output runs/tutorial_gnina_all27/gnina_scores.csv
 ```
 
 检查 `error` 列必须为空；不要把失败行用 0 分悄悄参与排序。
@@ -405,27 +418,28 @@ wait
 ### 8.1 AiZynthFinder 全面板逆合成
 
 ```bash
-task2_drug_agent/.venv_retro/bin/python \
-  task2_drug_agent/scripts/run_aizynth_clean.py \
-  --smiles task2_drug_agent/runs/tutorial_bms986202_all27_panel/candidates_h3.smi \
-  --config task2_drug_agent/external/aizynth_public/config_deep.yml \
+python scripts/run_aizynth_clean.py \
+  --smiles runs/tutorial_bms986202_all27_panel/candidates_h3.smi \
+  --config config/aizynth_public.example.yml \
   --policy uspto ringbreaker \
   --filter uspto \
   --stocks zinc \
   --nproc 6 \
-  --output task2_drug_agent/runs/tutorial_routes_all27/routes.json
+  --output runs/tutorial_routes_all27/routes.json
 ```
 
-`config_deep.yml` 当前设置为最多 8 次变换、每个分子最多 1000 次迭代/600 秒。输出 JSON
+示例配置设置为最多 8 次变换、每个分子最多 1000 次迭代/600 秒。使用前先按
+[AiZynthFinder 官方说明](https://github.com/MolecularAI/aizynthfinder)下载资源并修正相对路径。
+输出 JSON
 保存完整逆合成树、是否 solved、步骤数、前体数和库存命中。
 
 ### 8.2 论文三步路线
 
 ```bash
-.venv/bin/python task2_drug_agent/scripts/build_bms986202_paper_routes.py \
-  --panel task2_drug_agent/runs/tutorial_bms986202_all27_panel/manifest.csv \
+.venv/bin/python scripts/build_bms986202_paper_routes.py \
+  --panel runs/tutorial_bms986202_all27_panel/manifest.csv \
   --route-mode paper3 \
-  --output task2_drug_agent/runs/tutorial_paper3_routes_all27
+  --output runs/tutorial_paper3_routes_all27
 ```
 
 `paper3` 根据 JMC 2021 Scheme 1/4 构造：
@@ -437,10 +451,10 @@ task2_drug_agent/.venv_retro/bin/python \
 ### 8.3 展开关键前体的 hybrid5 路线
 
 ```bash
-.venv/bin/python task2_drug_agent/scripts/build_bms986202_paper_routes.py \
-  --panel task2_drug_agent/runs/tutorial_bms986202_all27_panel/manifest.csv \
+.venv/bin/python scripts/build_bms986202_paper_routes.py \
+  --panel runs/tutorial_bms986202_all27_panel/manifest.csv \
   --route-mode hybrid5 \
-  --output task2_drug_agent/runs/tutorial_hybrid_routes_all27
+  --output runs/tutorial_hybrid_routes_all27
 ```
 
 `hybrid5` 在论文三步主路线前显式补充：
@@ -454,11 +468,10 @@ task2_drug_agent/.venv_retro/bin/python \
 ### 8.4 库存覆盖审计
 
 ```bash
-task2_drug_agent/.venv_retro/bin/python \
-  task2_drug_agent/scripts/audit_route_starting_materials.py \
-  --result task2_drug_agent/runs/tutorial_hybrid_routes_all27/result.csv \
-  --config task2_drug_agent/external/aizynth_public/config_deep.yml \
-  --output task2_drug_agent/runs/tutorial_hybrid_routes_all27/starting_material_audit.csv
+python scripts/audit_route_starting_materials.py \
+  --result runs/tutorial_hybrid_routes_all27/result.csv \
+  --config config/aizynth_public.example.yml \
+  --output runs/tutorial_hybrid_routes_all27/starting_material_audit.csv
 ```
 
 该脚本先找出所有没有在路线中作为产物出现的叶节点，再逐个查询 ZINC stock。审计结果仅是路线
@@ -471,12 +484,12 @@ task2_drug_agent/.venv_retro/bin/python \
 运行：
 
 ```bash
-.venv/bin/python task2_drug_agent/scripts/rank_bms986202_all27.py \
-  --panel task2_drug_agent/runs/tutorial_bms986202_all27_panel/manifest.csv \
-  --boltz task2_drug_agent/runs/tutorial_boltz2_all27/scores.csv \
-  --gnina task2_drug_agent/runs/tutorial_gnina_all27/gnina_scores.csv \
-  --routes task2_drug_agent/runs/tutorial_routes_all27/routes.json \
-  --output task2_drug_agent/runs/tutorial_bms986202_all27_panel/ranking_consensus.csv
+.venv/bin/python scripts/rank_bms986202_all27.py \
+  --panel runs/tutorial_bms986202_all27_panel/manifest.csv \
+  --boltz runs/tutorial_boltz2_all27/scores.csv \
+  --gnina runs/tutorial_gnina_all27/gnina_scores.csv \
+  --routes runs/tutorial_routes_all27/routes.json \
+  --output runs/tutorial_bms986202_all27_panel/ranking_consensus.csv
 ```
 
 脚本的本地代理逻辑是：
@@ -533,7 +546,7 @@ Agent”的日志，也不要把没有对应工具调用的代码描述写进去
 应把本轮代理导出的真实日志保存为：
 
 ```text
-task2_drug_agent/runs/tutorial_agent/result.log
+runs/tutorial_agent/result.log
 ```
 
 日志至少应能追溯到本轮使用的文献、脚本读取/修改、Boltz/GNINA/AiZynth 执行、失败修复、
@@ -544,12 +557,12 @@ task2_drug_agent/runs/tutorial_agent/result.log
 ### 10.2 构建最终包
 
 ```bash
-.venv/bin/python task2_drug_agent/scripts/build_ranked_bms986202_result.py \
-  --ranking task2_drug_agent/runs/tutorial_bms986202_all27_panel/ranking_consensus.csv \
-  --hybrid-routes task2_drug_agent/runs/tutorial_hybrid_routes_all27/result.csv \
-  --auto-routes task2_drug_agent/runs/tutorial_routes_all27/routes.json \
-  --base-log task2_drug_agent/runs/tutorial_agent/result.log \
-  --output task2_drug_agent/submissions/tutorial_7k7o_all27_consensus
+.venv/bin/python scripts/build_ranked_bms986202_result.py \
+  --ranking runs/tutorial_bms986202_all27_panel/ranking_consensus.csv \
+  --hybrid-routes runs/tutorial_hybrid_routes_all27/result.csv \
+  --auto-routes runs/tutorial_routes_all27/routes.json \
+  --base-log runs/tutorial_agent/result.log \
+  --output submissions/tutorial_7k7o_all27_consensus
 ```
 
 脚本执行以下硬检查：
@@ -565,7 +578,7 @@ task2_drug_agent/runs/tutorial_agent/result.log
 输出：
 
 ```text
-task2_drug_agent/submissions/tutorial_7k7o_all27_consensus/
+submissions/tutorial_7k7o_all27_consensus/
 ├── 5_result.zip
 ├── payload/
 │   ├── result.csv
@@ -576,8 +589,8 @@ task2_drug_agent/submissions/tutorial_7k7o_all27_consensus/
 ### 10.3 提交前检查
 
 ```bash
-unzip -l task2_drug_agent/submissions/tutorial_7k7o_all27_consensus/5_result.zip
-sha256sum task2_drug_agent/submissions/tutorial_7k7o_all27_consensus/5_result.zip
+unzip -l submissions/tutorial_7k7o_all27_consensus/5_result.zip
+sha256sum submissions/tutorial_7k7o_all27_consensus/5_result.zip
 ```
 
 ZIP 清单必须只有：
@@ -596,7 +609,7 @@ import zipfile
 from io import TextIOWrapper
 from rdkit import Chem
 
-path = 'task2_drug_agent/submissions/tutorial_7k7o_all27_consensus/5_result.zip'
+path = 'submissions/tutorial_7k7o_all27_consensus/5_result.zip'
 with zipfile.ZipFile(path) as archive:
     assert sorted(archive.namelist()) == ['result.csv', 'result.log']
     with archive.open('result.csv') as raw:
@@ -620,7 +633,7 @@ PY
 最高分基线保存于：
 
 ```text
-task2_drug_agent/submissions/task2_boltz_safe_v1/5_result.zip
+submissions/task2_boltz_safe_v1/5_result.zip
 ```
 
 其 SHA-256：

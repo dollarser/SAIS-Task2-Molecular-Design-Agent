@@ -7,7 +7,7 @@
 当前由比赛平台反馈确认的最高分为 **0.498937**。项目中与该成绩对应保留的稳健基线是：
 
 ```text
-task2_drug_agent/submissions/task2_boltz_safe_v1/5_result.zip
+submissions/task2_boltz_safe_v1/5_result.zip
 ```
 
 - ZIP SHA-256：`4af8d288e47da0054fa6720b92016a8521e90bdf11c09334aec6b47114c69de2`
@@ -119,7 +119,7 @@ task2_drug_agent/submissions/task2_boltz_safe_v1/5_result.zip
 文件：
 
 ```text
-task2_drug_agent/submissions/task2_7k7o_all27_consensus_v1/5_result.zip
+submissions/task2_7k7o_all27_consensus_v1/5_result.zip
 ```
 
 - ZIP SHA-256：`e72e29edaa83d965cee83a95bb4a8796e6ba3cb9172324daf84c3ba0bc170543`

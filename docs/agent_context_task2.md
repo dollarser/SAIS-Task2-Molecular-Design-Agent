@@ -67,19 +67,21 @@ SFHRVDQK...
 ## 3. 当前最强靶点特异证据
 
 主文献：Liu et al., *J. Med. Chem.* 2021，DOI
-`10.1021/acs.jmedchem.0c01698`，BMS-986202/TYK2-JH2 系列。
+[`10.1021/acs.jmedchem.0c01698`](https://doi.org/10.1021/acs.jmedchem.0c01698)，
+BMS-986202/TYK2-JH2 系列。
 
-本机材料：
+仓库内保留的最小结构化证据：
 
 ```text
-reference_research/tyk2_cross_scaffold/jm0c01698_main.pdf
-reference_research/tyk2_cross_scaffold/jm0c01698_main.txt
 reference_research/tyk2_cross_scaffold/jm0c01698_si_001.csv
-reference_research/tyk2_cross_scaffold/7K7O.pdb
-reference_research/tyk2_cross_scaffold/7K7Q.pdb
-reference_research/tyk2_cross_scaffold/VZJ_ideal.sdf
-reference_research/tyk2_cross_scaffold/VZG_ideal.sdf
 ```
+
+公开结构与配体使用稳定下载地址，不依赖未跟踪的本机副本：
+
+- [7K7O PDB](https://files.rcsb.org/download/7K7O.pdb)
+- [7K7Q PDB](https://files.rcsb.org/download/7K7Q.pdb)
+- [VZJ ideal SDF](https://files.rcsb.org/ligands/download/VZJ_ideal.sdf)
+- [VZG ideal SDF](https://files.rcsb.org/ligands/download/VZG_ideal.sdf)
 
 ACS 补充 CSV 含 compounds 7～33 共 27 个实测分子，以及 TYK2-JH2 IC50、IFN-alpha IC50、
 hWB IC50。实验活性优先级高于单次 docking 或单次生成模型分数。
@@ -212,8 +214,11 @@ scripts/merge_gnina_shards.py
 
 ```text
 scripts/run_aizynth_clean.py
-external/aizynth_public/config_deep.yml
+config/aizynth_public.example.yml
 ```
+
+策略、模板和库存模型按 [AiZynthFinder 官方仓库](https://github.com/MolecularAI/aizynthfinder)
+说明下载；仓库中的示例配置只保存可复现参数和相对资源路径，不提交大型模型文件。
 
 论文路线：
 
@@ -353,5 +358,6 @@ build_bms986202_panel.py
 → validate_submission_zip
 ```
 
-所有新实验写入 `runs/<unique-run-name>/`，提交候选写入
-`submissions/<unique-version-name>/`。不要覆盖最高分基线或已有审计产物。
+所有新实验运行后写入 `runs/<unique-run-name>/`，新提交候选运行后写入
+`submissions/<unique-version-name>/`；这些是生成目录，默认由 `.gitignore` 排除。仓库只精确
+保留文档所引用的两套小型基线证据。不要覆盖最高分基线或已有审计产物。

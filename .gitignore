@@ -65,3 +65,34 @@ Thumbs.db
 .vscode/
 *~
 *.swp
+
+# Small, immutable evidence that is referenced by tracked documentation.
+# Keep every other competition input, research asset, and submission ignored.
+!inputs/
+inputs/*
+!inputs/target.pdb
+
+!reference_research/
+reference_research/*
+!reference_research/tyk2_cross_scaffold/
+reference_research/tyk2_cross_scaffold/*
+!reference_research/tyk2_cross_scaffold/jm0c01698_si_001.csv
+
+!submissions/
+submissions/*
+!submissions/task2_boltz_safe_v1/
+submissions/task2_boltz_safe_v1/*
+!submissions/task2_boltz_safe_v1/5_result.zip
+!submissions/task2_boltz_safe_v1/payload/
+submissions/task2_boltz_safe_v1/payload/*
+!submissions/task2_boltz_safe_v1/payload/result.csv
+!submissions/task2_boltz_safe_v1/payload/result.log
+
+!submissions/task2_7k7o_all27_consensus_v1/
+submissions/task2_7k7o_all27_consensus_v1/*
+!submissions/task2_7k7o_all27_consensus_v1/5_result.zip
+!submissions/task2_7k7o_all27_consensus_v1/payload/
+submissions/task2_7k7o_all27_consensus_v1/payload/*
+!submissions/task2_7k7o_all27_consensus_v1/payload/result.csv
+!submissions/task2_7k7o_all27_consensus_v1/payload/result.log
+!submissions/task2_7k7o_all27_consensus_v1/selection_audit.json

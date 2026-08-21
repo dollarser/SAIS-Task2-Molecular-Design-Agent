@@ -4,8 +4,8 @@
 `target.pdb` 出发，设计候选分子并给出正向合成路线，最终生成只包含
 `result.csv` 和 `result.log` 的提交 ZIP。
 
-实验数据、模型、第三方项目、运行中间产物和提交包保留在本机，但通过 `.gitignore`
-排除，不进入 Git 历史。
+大型模型、第三方项目和运行中间产物通过 `.gitignore` 排除。文档直接引用且没有稳定下载地址的
+最小输入/证据已纳入 Git；公开资料则使用官方 DOI、RCSB 或项目下载链接。
 
 ## 当前结论
 
@@ -22,9 +22,13 @@ task2_drug_agent/
 ├── README.md
 ├── requirements.txt
 ├── agent/                 # 可恢复的轻量科研 Agent、工具层和任务 YAML
+├── config/                # 可移植的第三方工具配置模板
+├── inputs/target.pdb      # 已跟踪的比赛官方输入
+├── reference_research/    # 已跟踪的最小结构化文献证据
 ├── scripts/               # 候选生成、筛选、逆合成、排序和打包代码
 ├── docker/gnina/          # GNINA 1.3.3 CUDA 12.8 镜像定义
-├── submission_assets/     # 旧完整提交执行入口，保留作格式参考
+├── submissions/           # 文档引用的两套小型、可核验评分/候选证据
+├── submission_assets/     # 晋级后代码评审的历史草案；不进入初赛评分 ZIP
 └── docs/
     ├── agent_context_task2.md
     ├── generation_pipeline_tutorial.md
@@ -34,24 +38,23 @@ task2_drug_agent/
     └── recent_submission_schemes.md
 ```
 
-本机存在但不纳入版本控制的目录：
+运行后可能存在但默认不纳入版本控制的目录：
 
 ```text
-inputs/                    # 比赛 target、候选 SMILES 等输入数据
-reference_research/        # 论文 PDF/CSV、PDB 和配体结构
 models/                    # Boltz 等模型权重与缓存
 external/                  # Boltz、DiffInt、SynFlowNet 等第三方代码
 tools/                     # GNINA、P2Rank 等下载工具
 runs/                      # 对接、生成、逆合成和排序中间结果
-submissions/               # 历史及当前提交包
-.venv_retro/               # AiZynthFinder 虚拟环境
+submissions/               # 除两套明确保留证据外的历史/新提交包
+.venv*/                    # 本机虚拟环境
 ```
 
 ## 文档入口
 
 - [Agent 单一上下文入口](docs/agent_context_task2.md)：当前事实、最高分基线、最优执行路线、
   禁止回退结论和完成判据。
-- [官方赛题与提交要求](docs/official_task2_requirements.md)：两份官方 PDF 的可检索整理和约束边界。
+- [官方赛题与提交要求](docs/official_task2_requirements.md)：官方页面的可检索整理和约束边界；
+  明确区分初赛评分包与晋级后的代码评审包。
 - [完整生成教程](docs/generation_pipeline_tutorial.md)：从靶点识别、27 分子面板、Boltz/GNINA、
   合成路线、共识排序到最终 ZIP 的可执行流程。
 - [近期提交方案](docs/recent_submission_schemes.md)：最高分包、近期包、文件哈希与成绩对应关系。
@@ -115,6 +118,8 @@ Boltz-2、AiZynthFinder、GNINA/CUDA 环境具有额外的模型与 GPU 依赖�
 虚拟环境或实验输出。
 
 ## 最终输出约束
+
+初赛排行榜评分只上传以下结果 ZIP；完整源码/数据复现包仅在通过初赛后的代码评审阶段准备。
 
 ```text
 5_result.zip

@@ -1,0 +1,87 @@
+{
+  "event": "full_measured_sar_consensus_selection",
+  "target": "TYK2 JH2, exact PDB 7K7O coordinate match",
+  "selection": [
+    {
+      "compound": "30",
+      "score_proxy": "0.9220954963700478",
+      "ic50_nm_bound": "0.25",
+      "boltz_probability": "0.925431489944458",
+      "route_source": "hybrid5",
+      "route_reactions": 5
+    },
+    {
+      "compound": "33",
+      "score_proxy": "0.8893546200297502",
+      "ic50_nm_bound": "0.25",
+      "boltz_probability": "0.9012888669967651",
+      "route_source": "hybrid5",
+      "route_reactions": 5
+    },
+    {
+      "compound": "7",
+      "score_proxy": "0.8662803600125244",
+      "ic50_nm_bound": "0.19",
+      "boltz_probability": "0.887304425239563",
+      "route_source": "hybrid5",
+      "route_reactions": 5
+    },
+    {
+      "compound": "15",
+      "score_proxy": "0.8144365584469327",
+      "ic50_nm_bound": "0.25",
+      "boltz_probability": "0.9276169538497925",
+      "route_source": "hybrid5",
+      "route_reactions": 5
+    },
+    {
+      "compound": "21",
+      "score_proxy": "0.8120919147952737",
+      "ic50_nm_bound": "0.25",
+      "boltz_probability": "0.9399473667144775",
+      "route_source": "hybrid5",
+      "route_reactions": 7
+    },
+    {
+      "compound": "27",
+      "score_proxy": "0.8087584756323208",
+      "ic50_nm_bound": "0.25",
+      "boltz_probability": "0.8855385184288025",
+      "route_source": "hybrid5",
+      "route_reactions": 5
+    },
+    {
+      "compound": "18",
+      "score_proxy": "0.8019046211959193",
+      "ic50_nm_bound": "0.25",
+      "boltz_probability": "0.8639112114906311",
+      "route_source": "hybrid5",
+      "route_reactions": 5
+    },
+    {
+      "compound": "31",
+      "score_proxy": "0.7979815712230149",
+      "ic50_nm_bound": "0.27",
+      "boltz_probability": "0.8929226398468018",
+      "route_source": "hybrid5",
+      "route_reactions": 5
+    },
+    {
+      "compound": "12",
+      "score_proxy": "0.7744132674178731",
+      "ic50_nm_bound": "0.48",
+      "boltz_probability": "0.885369598865509",
+      "route_source": "hybrid5",
+      "route_reactions": 5
+    },
+    {
+      "compound": "29",
+      "score_proxy": "0.7043955093005012",
+      "ic50_nm_bound": "0.25",
+      "boltz_probability": "0.9004035592079163",
+      "route_source": "hybrid5",
+      "route_reactions": 5
+    }
+  ],
+  "validity": "10 unique molecules; all route products match"
+}

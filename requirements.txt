@@ -1,0 +1,13 @@
+# Core Python dependencies for the tracked scripts.
+# GPU-specific Torch, Boltz-2, GNINA and AiZynthFinder environments are
+# intentionally documented separately in docs/generation_pipeline_tutorial.md.
+biopython>=1.83
+httpx>=0.27
+loguru>=0.7
+meeko>=0.6
+numpy>=1.26
+PyYAML>=6.0
+rdkit>=2024.3
+torch>=2.5
+vina>=1.2.5
+wandb>=0.17

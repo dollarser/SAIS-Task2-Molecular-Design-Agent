@@ -1,0 +1,67 @@
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+.venv/
+.venv_*/
+venv/
+env/
+
+# Python caches and tooling state
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Competition inputs and literature/data assets
+# These remain on the workstation but are not source-controlled.
+inputs/
+reference_research/
+
+# Models, downloaded tools, and third-party checkouts
+models/
+tools/
+external/
+
+# Generated experiments, predictions, routes, and submissions
+runs/
+submissions/
+outputs/
+artifacts/
+checkpoints/
+
+# Runtime logs and generated molecular files
+*.log
+*.out
+*.err
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+*.static
+*.npz
+*.npy
+*.pkl
+*.joblib
+*.hdf5
+*.h5
+*.sdf
+*.pdbqt
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*~
+*.swp
